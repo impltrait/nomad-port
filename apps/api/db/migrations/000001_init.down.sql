@@ -1,0 +1,12 @@
+DROP TABLE IF EXISTS job_favorites;
+DROP TABLE IF EXISTS resume_profiles;
+DROP TABLE IF EXISTS orders;
+DROP TABLE IF EXISTS job_subscriptions;
+DROP TABLE IF EXISTS blacklist_entries;
+DROP TABLE IF EXISTS audit_logs;
+DROP TABLE IF EXISTS job_feedbacks;
+DROP TABLE IF EXISTS jobs;
+DROP TABLE IF EXISTS company_members;
+DROP TABLE IF EXISTS companies;
+DROP TABLE IF EXISTS users;
+DROP FUNCTION IF EXISTS set_updated_at();

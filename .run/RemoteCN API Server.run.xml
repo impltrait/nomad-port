@@ -1,0 +1,21 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="RemoteCN API Server" type="GoApplicationRunConfiguration" factoryName="Go Application">
+    <module name="remote-cn" />
+    <working_directory value="$PROJECT_DIR$/apps/api" />
+    <envs>
+      <env name="ENV" value="development" />
+      <env name="HTTP_ADDR" value=":8080" />
+      <env name="DB_WRITER_DSN" value="postgres://remotecn:remotecn_dev@localhost:16432/remotecn?sslmode=disable" />
+      <env name="DB_READER_DSN" value="postgres://remotecn:remotecn_dev@localhost:16432/remotecn?sslmode=disable" />
+      <env name="DB_EXEC_MODE" value="cache_describe" />
+      <env name="REDIS_ADDR" value="localhost:16379" />
+      <env name="CORS_ALLOWED_ORIGINS" value="http://localhost:3000" />
+      <env name="WEB_REVALIDATE_URL" value="http://localhost:3000/api/revalidate" />
+      <env name="REVALIDATE_SECRET" value="remotecn-revalidate-dev" />
+    </envs>
+    <kind value="FILE" />
+    <directory value="$PROJECT_DIR$/apps/api/cmd/server" />
+    <filePath value="$PROJECT_DIR$/apps/api/cmd/server/main.go" />
+    <method v="2" />
+  </configuration>
+</component>

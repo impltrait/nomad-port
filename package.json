@@ -1,0 +1,12 @@
+{
+  "name": "nomad-port",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "dev:web": "pnpm --filter @nomad-port/web dev",
+    "build:web": "pnpm --filter @nomad-port/web build",
+    "lint:web": "pnpm --filter @nomad-port/web lint",
+    "typecheck:web": "pnpm --filter @nomad-port/web typecheck"
+  },
+  "packageManager": "pnpm@12.30.1"
+}
