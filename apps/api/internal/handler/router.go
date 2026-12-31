@@ -26,6 +26,7 @@ type RouterDeps struct {
 	Feedbacks     *FeedbackHandler
 	Employer      *EmployerHandler
 	Admin         *AdminHandler
+	Settings      *SettingsHandler
 	PRDv1         *PRDv1Handler
 	Subscriptions *SubscriptionHandler
 	Orders        *OrderHandler
@@ -71,7 +72,11 @@ func NewRouter(d RouterDeps) *gin.Engine {
 		authGroup.POST("/register", writeRL, d.Auth.Register)
 		authGroup.POST("/login", writeRL, d.Auth.Login)
 		authGroup.GET("/me", middleware.RequireAuth(d.Tokens), d.Auth.Me)
+		authGroup.PUT("/profile", middleware.RequireAuth(d.Tokens), writeRL, d.Auth.UpdateProfile)
+		authGroup.PUT("/password", middleware.RequireAuth(d.Tokens), writeRL, d.Auth.ChangePassword)
 	}
+
+	v1.GET("/settings/public", readRL, d.Settings.PublicSettings)
 
 	// C 端求职
 	jobsGroup := v1.Group("/jobs")
@@ -160,6 +165,16 @@ func NewRouter(d RouterDeps) *gin.Engine {
 
 		adminGroup.GET("/feedbacks/pending", d.Admin.ListPendingFeedbacks)
 		adminGroup.POST("/feedbacks/:id/review", d.Admin.ReviewFeedback)
+
+		// 系统参数配置与用户权限管理（仅限超级管理员 admin）
+		superAdmin := adminGroup.Group("")
+		superAdmin.Use(middleware.RequireRole(domain.RoleAdmin))
+		{
+			superAdmin.GET("/settings", d.Settings.AdminListSettings)
+			superAdmin.PUT("/settings/:key", d.Settings.AdminUpdateSetting)
+			superAdmin.GET("/users", d.Settings.AdminListUsers)
+			superAdmin.PATCH("/users/:id", d.Settings.AdminUpdateUser)
+		}
 	}
 
 	return r

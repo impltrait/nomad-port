@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"net/http"
 	"strings"
@@ -157,6 +158,69 @@ func (s *AuthService) GetProfile(ctx context.Context, userID int64) (UserProfile
 		return UserProfileResponse{}, err
 	}
 	return s.attachCompany(ctx, user), nil
+}
+
+type UpdateProfileInput struct {
+	DisplayName       string `json:"display_name"`
+	Phone             string `json:"phone"`
+	Headline          string `json:"headline"`
+	Timezone          string `json:"timezone"`
+	PortfolioURL      string `json:"portfolio_url"`
+	JobStatus         string `json:"job_status"`
+	PreferredWorkMode string `json:"preferred_work_mode"`
+	TargetSalary      string `json:"target_salary"`
+}
+
+func (s *AuthService) UpdateProfile(ctx context.Context, userID int64, in UpdateProfileInput) (UserProfileResponse, error) {
+	name := strings.TrimSpace(in.DisplayName)
+	if len(name) < 2 || len(name) > 40 {
+		return UserProfileResponse{}, domain.NewAppError(http.StatusBadRequest, "INVALID_NAME", "昵称长度需在 2-40 个字符之间")
+	}
+	var phonePtr *string
+	if p := strings.TrimSpace(in.Phone); p != "" {
+		phonePtr = &p
+	}
+	if u := strings.TrimSpace(in.PortfolioURL); u != "" && !domain.IsValidHTTPURL(u) {
+		return UserProfileResponse{}, domain.NewAppError(http.StatusBadRequest, "INVALID_URL", "个人主页/GitHub 链接需以 http:// 或 https:// 开头")
+	}
+
+	prefsMap := map[string]any{
+		"headline":            strings.TrimSpace(in.Headline),
+		"timezone":            strings.TrimSpace(in.Timezone),
+		"portfolio_url":       strings.TrimSpace(in.PortfolioURL),
+		"job_status":          strings.TrimSpace(in.JobStatus),
+		"preferred_work_mode": strings.TrimSpace(in.PreferredWorkMode),
+		"target_salary":       strings.TrimSpace(in.TargetSalary),
+	}
+	prefsBytes, _ := json.Marshal(prefsMap)
+
+	updated, err := s.users.UpdateProfile(ctx, userID, name, phonePtr, prefsBytes)
+	if err != nil {
+		var pgErr *pgconn.PgError
+		if errors.As(err, &pgErr) && pgErr.Code == "23505" {
+			return UserProfileResponse{}, domain.NewAppError(http.StatusConflict, "PHONE_EXISTS", "该手机号已被其他账号绑定")
+		}
+		return UserProfileResponse{}, err
+	}
+	return s.attachCompany(ctx, updated), nil
+}
+
+func (s *AuthService) ChangePassword(ctx context.Context, userID int64, currentPassword, newPassword string) error {
+	if len(newPassword) < 8 {
+		return domain.NewAppError(http.StatusBadRequest, "WEAK_PASSWORD", "新密码长度不能少于 8 位")
+	}
+	user, err := s.users.GetByID(ctx, userID)
+	if err != nil {
+		return domain.ErrNotFound
+	}
+	if !auth.CheckPassword(user.PasswordHash, currentPassword) {
+		return domain.NewAppError(http.StatusBadRequest, "WRONG_PASSWORD", "当前密码不正确")
+	}
+	hash, err := auth.HashPassword(newPassword)
+	if err != nil {
+		return domain.ErrInternal
+	}
+	return s.users.UpdatePassword(ctx, userID, hash)
 }
 
 func (s *AuthService) attachCompany(ctx context.Context, user sqlcgen.User) UserProfileResponse {

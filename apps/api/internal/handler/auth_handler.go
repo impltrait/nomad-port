@@ -67,3 +67,43 @@ func (h *AuthHandler) Me(c *gin.Context) {
 	}
 	ok(c, user)
 }
+
+func (h *AuthHandler) UpdateProfile(c *gin.Context) {
+	uid, exists := middleware.GetUserID(c)
+	if !exists {
+		handleErr(c, domain.ErrUnauthorized)
+		return
+	}
+	var in service.UpdateProfileInput
+	if err := c.ShouldBindJSON(&in); err != nil {
+		handleErr(c, domain.NewAppError(http.StatusBadRequest, "INVALID_JSON", "请求体格式错误"))
+		return
+	}
+	user, err := h.auth.UpdateProfile(c.Request.Context(), uid, in)
+	if err != nil {
+		handleErr(c, err)
+		return
+	}
+	ok(c, user)
+}
+
+func (h *AuthHandler) ChangePassword(c *gin.Context) {
+	uid, exists := middleware.GetUserID(c)
+	if !exists {
+		handleErr(c, domain.ErrUnauthorized)
+		return
+	}
+	var in struct {
+		CurrentPassword string `json:"current_password"`
+		NewPassword     string `json:"new_password"`
+	}
+	if err := c.ShouldBindJSON(&in); err != nil {
+		handleErr(c, domain.NewAppError(http.StatusBadRequest, "INVALID_JSON", "请求体格式错误"))
+		return
+	}
+	if err := h.auth.ChangePassword(c.Request.Context(), uid, in.CurrentPassword, in.NewPassword); err != nil {
+		handleErr(c, err)
+		return
+	}
+	ok(c, gin.H{"updated": true})
+}

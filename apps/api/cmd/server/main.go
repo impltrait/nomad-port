@@ -101,6 +101,7 @@ func main() {
 		Feedbacks:     handler.NewFeedbackHandler(feedbackSvc),
 		Employer:      handler.NewEmployerHandler(employerSvc),
 		Admin:         handler.NewAdminHandler(adminSvc),
+		Settings:      handler.NewSettingsHandler(pools),
 		PRDv1:         handler.NewPRDv1Handler(employerRepo),
 		Subscriptions: handler.NewSubscriptionHandler(subSvc),
 		Orders:        handler.NewOrderHandler(orderSvc),

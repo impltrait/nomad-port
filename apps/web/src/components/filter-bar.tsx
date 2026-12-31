@@ -2,7 +2,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTransition } from "react";
-import { SlidersHorizontal, X } from "lucide-react";
+import { X } from "lucide-react";
 import {
   ENGLISH_LEVEL_LABELS,
   SOCIAL_SECURITY_LABELS,
@@ -50,27 +50,30 @@ export function FilterBar({
     activeQ || activeSource || activeWorkMode || activeSS || activeEng || activeDirectOnly || activeTag
   );
 
+  const selectCls =
+    "min-h-8 rounded-full border border-black/[0.08] bg-white px-3 py-1.5 text-xs font-medium text-[#1d1d1f] transition-colors hover:border-black/20 focus:border-emerald-600 focus:outline-none";
+
   return (
-    <div className="rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-sm">
+    <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
         <select
           aria-label="岗位来源筛选"
           value={activeSource}
           onChange={(e) => pushFilter({ source_type: e.target.value })}
-          className="h-9 rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-xs font-medium text-slate-700 transition-colors hover:bg-white focus:border-emerald-500 focus:bg-white focus:outline-none"
+          className={selectCls}
         >
-          <option value="">来源：全部岗位</option>
-          <option value="curated_direct">国内严选直招</option>
-          <option value="aggregated">出海高薪精选</option>
+          <option value="">全部来源</option>
+          <option value="curated_direct">国内直招</option>
+          <option value="aggregated">出海高薪</option>
         </select>
 
         <select
           aria-label="远程工作模式"
           value={activeWorkMode}
           onChange={(e) => pushFilter({ work_mode: e.target.value })}
-          className="h-9 rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-xs font-medium text-slate-700 transition-colors hover:bg-white focus:border-emerald-500 focus:bg-white focus:outline-none"
+          className={selectCls}
         >
-          <option value="">工作模式：全部</option>
+          <option value="">工作模式</option>
           {Object.entries(WORK_MODE_LABELS).map(([k, v]) => (
             <option key={k} value={k}>
               {v}
@@ -82,9 +85,9 @@ export function FilterBar({
           aria-label="社保合规方式"
           value={activeSS}
           onChange={(e) => pushFilter({ social_security_type: e.target.value })}
-          className="h-9 rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-xs font-medium text-slate-700 transition-colors hover:bg-white focus:border-emerald-500 focus:bg-white focus:outline-none"
+          className={selectCls}
         >
-          <option value="">发薪/社保：全部</option>
+          <option value="">社保 / 发薪</option>
           {Object.entries(SOCIAL_SECURITY_LABELS).map(([k, v]) => (
             <option key={k} value={k}>
               {v}
@@ -96,9 +99,9 @@ export function FilterBar({
           aria-label="英语等级要求"
           value={activeEng}
           onChange={(e) => pushFilter({ english_level: e.target.value })}
-          className="h-9 rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-xs font-medium text-slate-700 transition-colors hover:bg-white focus:border-emerald-500 focus:bg-white focus:outline-none"
+          className={selectCls}
         >
-          <option value="">英语要求：不限</option>
+          <option value="">英语要求</option>
           {Object.entries(ENGLISH_LEVEL_LABELS).map(([k, v]) => (
             <option key={k} value={k}>
               {v}
@@ -109,42 +112,42 @@ export function FilterBar({
         <button
           type="button"
           onClick={() => pushFilter({ is_outsourcing: activeDirectOnly ? "" : "false" })}
-          className={`h-9 rounded-lg border px-3 text-xs font-medium transition-colors ${
+          className={`apple-pressable min-h-8 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors ${
             activeDirectOnly
-              ? "border-emerald-500 bg-emerald-50 text-emerald-700"
-              : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-white"
+              ? "border-[#1d1d1f] bg-[#1d1d1f] text-white"
+              : "border-black/[0.08] bg-white text-[#424245] hover:border-black/20"
           }`}
         >
-          仅直招零外包
+          零外包
         </button>
 
         {hasFilters && (
           <button
             type="button"
             onClick={resetAll}
-            className="ml-auto inline-flex h-9 items-center gap-1 rounded-lg px-2.5 text-xs font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+            className="apple-pressable ml-auto inline-flex min-h-8 items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium text-[#6e6e73] hover:bg-black/[0.05] hover:text-[#1d1d1f]"
           >
-            <X className="h-3.5 w-3.5" /> 清除筛选
+            <X className="h-3.5 w-3.5" /> 重置
           </button>
         )}
       </div>
 
       {topTags.length > 0 && (
-        <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-2.5">
-          <span className="inline-flex items-center gap-1 pr-1 text-[11px] font-medium text-slate-400">
-            <SlidersHorizontal className="h-3 w-3" /> 技能标签:
-          </span>
-          {topTags.slice(0, 10).map((t) => {
+        <div
+          className="snap-scroller items-center gap-1.5 pb-0.5"
+          aria-label="技能标签筛选"
+        >
+          {topTags.slice(0, 12).map((t) => {
             const active = activeTag === t.key;
             return (
               <button
                 key={t.key}
                 type="button"
                 onClick={() => pushFilter({ tag: active ? "" : t.key })}
-                className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium transition-colors ${
+                className={`apple-pressable shrink-0 rounded-full px-3 py-1 text-[11px] font-medium transition-colors ${
                   active
-                    ? "bg-slate-900 text-white"
-                    : "bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700"
+                    ? "bg-[#1d1d1f] text-white"
+                    : "bg-black/[0.04] text-[#6e6e73] hover:bg-black/[0.08] hover:text-[#1d1d1f]"
                 }`}
               >
                 {t.key}

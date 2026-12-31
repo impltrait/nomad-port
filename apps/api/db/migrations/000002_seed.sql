@@ -304,3 +304,21 @@ SELECT c.id, u.id, 'owner', '招聘负责人', 'active'
 FROM companies c, users u
 WHERE c.slug = 'xingyun-cloud' AND u.email = 'hr@xingyuncloud.local'
 ON CONFLICT (company_id, user_id) DO NOTHING;
+
+-- 默认系统参数与收款渠道配置
+INSERT INTO system_settings (key, value)
+VALUES
+  ('payment_config', '{
+    "wechat_pay": {"enabled": true, "mch_id": "", "app_id": "", "notify_url": "https://api.nomadport.cn/api/v1/webhooks/wechat"},
+    "alipay": {"enabled": true, "app_id": "", "notify_url": "https://api.nomadport.cn/api/v1/webhooks/alipay"},
+    "mock_dev_enabled": true,
+    "pricing": {"pro_monthly_yuan": 49, "pro_yearly_yuan": 349, "feature_7d_yuan": 199, "feature_30d_yuan": 599}
+  }'::jsonb),
+  ('platform_config', '{
+    "site_name": "Nomad Port",
+    "icp_number": "沪ICP备2026000001号",
+    "hr_license_number": "人社网招备字〔2026〕001号",
+    "require_captcha": true,
+    "auto_freeze_on_report": true
+  }'::jsonb)
+ON CONFLICT (key) DO NOTHING;

@@ -3,20 +3,21 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 disabled:pointer-events-none disabled:opacity-50 whitespace-nowrap",
+  "apple-pressable inline-flex items-center justify-center rounded-full text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 whitespace-nowrap",
   {
     variants: {
       variant: {
-        default: "bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm",
-        secondary: "bg-slate-100 text-slate-900 hover:bg-slate-200",
-        outline: "border border-slate-200 bg-white text-slate-800 hover:bg-slate-50",
-        ghost: "text-slate-600 hover:bg-slate-100 hover:text-slate-900",
+        default: "bg-[#1d1d1f] text-white hover:bg-[#333336] shadow-xs",
+        accent: "bg-emerald-600 text-white hover:bg-emerald-700 shadow-xs",
+        secondary: "bg-black/[0.05] text-[#1d1d1f] hover:bg-black/[0.09]",
+        outline: "border border-black/[0.1] bg-white text-[#1d1d1f] hover:bg-black/[0.03]",
+        ghost: "text-[#6e6e73] hover:bg-black/[0.04] hover:text-[#1d1d1f]",
         danger: "bg-rose-600 text-white hover:bg-rose-700",
       },
       size: {
-        default: "h-9 px-4 py-2",
-        sm: "h-8 px-3 text-xs",
-        lg: "h-11 px-6 text-base",
+        default: "min-h-9 px-4 py-2",
+        sm: "min-h-8 px-3.5 py-1.5 text-xs",
+        lg: "min-h-11 px-6 py-2.5 text-sm",
       },
     },
     defaultVariants: {

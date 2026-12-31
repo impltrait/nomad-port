@@ -1,6 +1,6 @@
 <component name="ProjectRunConfigurationManager">
-  <configuration default="false" name="RemoteCN API Server" type="GoApplicationRunConfiguration" factoryName="Go Application">
-    <module name="remote-cn" />
+  <configuration default="false" name="Nomad Port API Server" type="GoApplicationRunConfiguration" factoryName="Go Application">
+    <module name="nomad-port" />
     <working_directory value="$PROJECT_DIR$/apps/api" />
     <envs>
       <env name="ENV" value="development" />
@@ -14,6 +14,7 @@
       <env name="REVALIDATE_SECRET" value="remotecn-revalidate-dev" />
     </envs>
     <kind value="FILE" />
+    <package value="github.com/nomad-port/api" />
     <directory value="$PROJECT_DIR$/apps/api/cmd/server" />
     <filePath value="$PROJECT_DIR$/apps/api/cmd/server/main.go" />
     <method v="2" />

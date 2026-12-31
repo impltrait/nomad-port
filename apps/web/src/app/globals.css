@@ -2,53 +2,166 @@
 @tailwind components;
 @tailwind utilities;
 
-@layer base {
-  :root {
-    --background: 210 20% 98%;
-    --foreground: 222 47% 11%;
-    --muted: 210 40% 96%;
-    --muted-foreground: 215 16% 47%;
-    --border: 214 32% 91%;
-    --primary: 160 84% 39%;
-    --primary-foreground: 0 0% 100%;
-  }
+/* Modern Web Guidance: oklab gradient interpolation + Apple Light tokens */
+:root {
+  color-scheme: light;
+  --in-oklab: ;
+  --apple-bg: #f5f5f7;
+  --apple-surface: #ffffff;
+  --apple-ink: #1d1d1f;
+  --apple-secondary: #6e6e73;
+  --apple-hairline: rgb(0 0 0 / 0.06);
+  --apple-glass-bg: rgb(255 255 255 / 0.78);
+  --shadow-apple-sm: 0 1px 2px rgb(0 0 0 / 0.04), 0 4px 12px rgb(0 0 0 / 0.03);
+  --shadow-apple-md: 0 2px 6px rgb(0 0 0 / 0.04), 0 12px 32px rgb(0 0 0 / 0.06);
+  --shadow-apple-hover: 0 4px 12px rgb(0 0 0 / 0.06), 0 20px 44px rgb(0 0 0 / 0.08);
 
+  --background: 240 14% 96%;
+  --foreground: 240 3% 12%;
+  --muted: 240 10% 94%;
+  --muted-foreground: 240 2% 44%;
+  --border: 240 6% 90%;
+  --primary: 160 84% 39%;
+  --primary-foreground: 0 0% 100%;
+}
+
+@supports (background: linear-gradient(in oklab, white, black)) {
+  :root {
+    --in-oklab: in oklab;
+  }
+}
+
+@layer base {
   html {
     scrollbar-gutter: stable;
-    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
 
   body {
-    @apply bg-background text-foreground antialiased selection:bg-emerald-100 selection:text-emerald-900;
-    text-wrap: pretty;
+    background-color: var(--apple-bg);
+    color: var(--apple-ink);
+    line-height: 1.5;
+    text-align: start;
+    overflow-wrap: break-word;
+    @apply selection:bg-emerald-500/20 selection:text-emerald-700;
   }
 
   h1, h2, h3 {
     text-wrap: balance;
+    letter-spacing: -0.025em;
   }
 
-  /* Native HTML <dialog> backdrop (modern-web-guidance: dialog & prevent-page-scroll-under-modal-dialog) */
+  p {
+    text-wrap: pretty;
+  }
+
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid #10b981;
+    outline-offset: 3px;
+  }
+
+  dialog {
+    opacity: 0;
+    background-color: var(--apple-surface);
+    color: var(--apple-ink);
+    transition:
+      opacity 180ms ease-out,
+      transform 220ms ease-out,
+      display 220ms allow-discrete,
+      overlay 220ms allow-discrete;
+  }
+
+  dialog[open] {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    dialog {
+      transform: scale(0.96) translateY(6px);
+    }
+    dialog[open] {
+      transform: scale(1) translateY(0);
+    }
+    @starting-style {
+      dialog[open] {
+        opacity: 0;
+        transform: scale(0.96) translateY(6px);
+      }
+    }
+  }
+
   dialog::backdrop {
-    background: rgb(15 23 42 / 0.48);
-    backdrop-filter: blur(3px);
+    background: rgb(0 0 0 / 0.45);
+    backdrop-filter: blur(8px);
   }
 
   html:has(dialog[open]) {
     overflow: hidden;
   }
+}
 
-  @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
-    *, *::before, *::after {
-      animation-duration: 0.01ms !important;
-      transition-duration: 0.01ms !important;
-    }
+.apple-glass {
+  background: var(--apple-glass-bg);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+}
+
+.apple-hero-bg {
+  background:
+    radial-gradient(60% 80% at 50% 0%, rgb(16 185 129 / 0.1), transparent 70%),
+    linear-gradient(to bottom var(--in-oklab), var(--apple-surface), var(--apple-bg));
+}
+
+.apple-card {
+  background-color: var(--apple-surface);
+  border: 1px solid var(--apple-hairline);
+  box-shadow: var(--shadow-apple-sm);
+  transition: box-shadow 200ms ease-out, border-color 200ms ease-out, translate 200ms ease-out;
+}
+
+.apple-card-interactive:hover {
+  border-color: rgb(16 185 129 / 0.35);
+  box-shadow: var(--shadow-apple-hover);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .apple-card-interactive:hover {
+    translate: 0 -2px;
   }
+  .apple-pressable:active {
+    scale: 0.97;
+  }
+}
+
+.apple-display {
+  font-size: clamp(2rem, 1.35rem + 2.4vw, 3.25rem);
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+}
+
+.snap-scroller {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+.snap-scroller::-webkit-scrollbar {
+  display: none;
+}
+
+.snap-scroller > * {
+  scroll-snap-align: start;
 }
 
 .job-card-perf {
   content-visibility: auto;
-  contain-intrinsic-size: auto 118px;
+  contain-intrinsic-size: auto 116px;
 }

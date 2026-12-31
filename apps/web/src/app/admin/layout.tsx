@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Briefcase, Building2, Lock, ShieldAlert } from "lucide-react";
+import { Briefcase, Building2, Lock, Settings, ShieldAlert } from "lucide-react";
 import { API_BASE, clientHeaders } from "@/lib/api";
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const [watermarkText, setWatermarkText] = useState("RemoteCN 内部审核水印");
+  const [watermarkText, setWatermarkText] = useState("Nomad Port 内部审核水印");
   const [authorized, setAuthorized] = useState<boolean | null>(null);
+  const [userRole, setUserRole] = useState<string>("");
 
   useEffect(() => {
     const token = localStorage.getItem("remotecn_token");
@@ -23,8 +24,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         const role = d?.data?.role;
         if (role === "admin" || role === "reviewer") {
           setAuthorized(true);
+          setUserRole(role);
           if (d?.data?.email) {
-            setWatermarkText(`RemoteCN 审核安全水印 · ${d.data.email}`);
+            setWatermarkText(`Nomad Port 审核安全水印 · ${d.data.email}`);
           }
         } else {
           setAuthorized(false);
@@ -64,6 +66,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const tabs = [
     { href: "/admin/reviews/companies", label: "企业 KYB 审核", icon: Building2 },
     { href: "/admin/reviews/jobs", label: "岗位预审与审计追踪", icon: Briefcase },
+    ...(userRole === "admin"
+      ? [{ href: "/admin/settings", label: "系统配置与权限", icon: Settings }]
+      : []),
   ];
 
   return (

@@ -1,6 +1,6 @@
 <component name="ProjectRunConfigurationManager">
-  <configuration default="false" name="RemoteCN Asynq Worker" type="GoApplicationRunConfiguration" factoryName="Go Application">
-    <module name="remote-cn" />
+  <configuration default="false" name="Nomad Port Asynq Worker" type="GoApplicationRunConfiguration" factoryName="Go Application">
+    <module name="nomad-port" />
     <working_directory value="$PROJECT_DIR$/apps/api" />
     <envs>
       <env name="ENV" value="development" />

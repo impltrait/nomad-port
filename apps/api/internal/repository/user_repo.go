@@ -34,3 +34,11 @@ func (r *UserRepository) GetByEmail(ctx context.Context, email string) (sqlcgen.
 func (r *UserRepository) UpdatePreferences(ctx context.Context, id int64, prefs []byte) (sqlcgen.User, error) {
 	return r.writer.UpdateUserPreferences(ctx, id, prefs)
 }
+
+func (r *UserRepository) UpdateProfile(ctx context.Context, id int64, displayName string, phone *string, prefs []byte) (sqlcgen.User, error) {
+	return r.writer.UpdateUserProfile(ctx, id, displayName, phone, prefs)
+}
+
+func (r *UserRepository) UpdatePassword(ctx context.Context, id int64, hash string) error {
+	return r.writer.UpdateUserPassword(ctx, id, hash)
+}
